@@ -1,0 +1,5 @@
+report_id,date,location,equipment_tag,description,reported_by
+NM-2025-0041,2025-01-12,Unit-A Pump House,PUMP-101,Unusual grinding noise heard from PUMP-101 during night shift. Operator reduced load and notified maintenance.,S. Verma
+NM-2025-0067,2025-02-08,Unit-A Pump House,PUMP-101,Small oil leak detected near pump coupling flange. Area cordoned off. Similar symptoms to prior vibration reports.,S. Verma
+NM-2025-0033,2025-01-20,Unit-B Valve Gallery,VALVE-204,Valve failed to close fully during emergency drill. Similar to a prior test finding on actuator response.,P. Nair
+NM-2025-0055,2025-02-14,Unit-C Compressor Bay,COMP-501,Temperature alarm triggered on COMP-501 discharge line. Load reduced manually before auto-shutdown.,D. Gupta

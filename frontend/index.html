@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlantMind AI — Unified Asset & Operations Brain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    :root {
+      --bg: #F7F5F1;
+      --surface: #FAF8F5;
+      --surface-elevated: #FDFCFA;
+      --navy: #1B2A4A;
+      --navy-light: #2C3E5C;
+      --gold: #C9A962;
+      --gold-soft: #E8DFC8;
+      --gold-muted: #D4C4A0;
+      --text: #1A1A1A;
+      --text-muted: #6B6560;
+      --text-light: #9C9689;
+      --success: #3D5C4A;
+      --warning: #8B6914;
+      --danger: #7A3B3B;
+      --shadow-sm: 0 2px 12px rgba(27, 42, 74, 0.06);
+      --shadow-md: 0 8px 32px rgba(27, 42, 74, 0.08);
+      --shadow-lg: 0 16px 48px rgba(27, 42, 74, 0.1);
+      --radius: 10px;
+      --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+      --font-serif: "Playfair Display", Georgia, serif;
+      --font-sans: "Inter", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes shimmerLine {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 2.5rem 4rem;
+    }
+
+    /* Header */
+    header {
+      padding: 3rem 0 2.5rem;
+      animation: fadeSlideIn 0.7s var(--ease);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-family: var(--font-serif);
+      font-size: 2.25rem;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    header .tagline {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      font-weight: 400;
+      letter-spacing: 0.01em;
+    }
+
+    .gold-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      margin-top: 1.25rem;
+    }
+
+    .status-bar {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .status-item {
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      padding: 1rem 1.35rem;
+      min-width: 110px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+
+    .status-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .status-label {
+      font-size: 0.65rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 0.35rem;
+    }
+
+    .status-item span.stat-value {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--navy);
+      display: block;
+      line-height: 1;
+    }
+
+    /* Tabs */
+    nav.tabs {
+      display: flex;
+      gap: 0.25rem;
+      padding: 0.35rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 2.5rem;
+      animation: fadeSlideIn 0.7s var(--ease) 0.1s both;
+    }
+
+    nav.tabs button {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-radius: 8px;
+      transition: color 0.35s var(--ease), background 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+
+    nav.tabs button:hover {
+      color: var(--navy);
+      background: rgba(27, 42, 74, 0.04);
+    }
+
+    nav.tabs button.active {
+      color: var(--navy);
+      background: var(--surface-elevated);
+      box-shadow: var(--shadow-sm);
+    }
+
+    nav.tabs button.active::after {
+      content: "";
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: var(--gold);
+      margin: 0.5rem auto 0;
+      border-radius: 1px;
+    }
+
+    /* Tab panels */
+    .tab-viewport {
+      position: relative;
+      min-height: 480px;
+    }
+
+    .tab-panel {
+      opacity: 0;
+      visibility: hidden;
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.45s var(--ease), visibility 0.45s;
+      pointer-events: none;
+    }
+
+    .tab-panel.active {
+      opacity: 1;
+      visibility: visible;
+      position: relative;
+      pointer-events: auto;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      padding: 2.25rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow-md);
+      animation: fadeSlideIn 0.6s var(--ease);
+      transition: box-shadow 0.35s var(--ease), transform 0.35s var(--ease);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-header {
+      margin-bottom: 2rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--gold-soft);
+    }
+
+    .card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .card-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--navy);
+      color: var(--surface-elevated);
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.8rem 1.75rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s var(--ease);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+      background: var(--navy-light);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn:active { transform: translateY(0); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--navy);
+      border: 1px solid var(--gold-muted);
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--gold-soft);
+      border-color: var(--gold);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      box-shadow: none;
+    }
+
+    .btn-ghost:hover {
+      color: var(--danger);
+      border-color: rgba(122, 59, 59, 0.25);
+      background: rgba(122, 59, 59, 0.04);
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+      align-items: center;
+    }
+
+    /* Upload */
+    .upload-zone {
+      flex: 1;
+      min-width: 220px;
+      padding: 1.1rem 1.5rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px dashed var(--gold-muted);
+      transition: border-color 0.35s var(--ease), background 0.35s var(--ease);
+    }
+
+    .upload-zone:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .upload-zone input[type="file"] {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      width: 100%;
+    }
+
+    /* Log */
+    .log-area {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem 1.75rem;
+      font-family: "Consolas", "Cascadia Code", monospace;
+      font-size: 0.78rem;
+      max-height: 360px;
+      overflow-y: auto;
+      color: var(--text-muted);
+      line-height: 1.8;
+      box-shadow: inset 0 1px 4px rgba(27, 42, 74, 0.04);
+    }
+
+    .log-area .success { color: var(--success); }
+    .log-area .entity { color: var(--navy); }
+    .log-entry { animation: fadeSlideIn 0.4s var(--ease); }
+
+    /* Chat */
+    .chat-wrapper {
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    .chat-header {
+      padding: 2rem 2.25rem;
+      border-bottom: 1px solid var(--gold-soft);
+    }
+
+    .chat-header h3 {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      color: var(--navy);
+    }
+
+    .chat-header p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.35rem;
+      letter-spacing: 0.02em;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 320px);
+      min-height: 440px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem 2.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .msg {
+      max-width: 72%;
+      padding: 1.15rem 1.5rem;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      line-height: 1.65;
+      animation: fadeSlideIn 0.45s var(--ease);
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--navy);
+      color: var(--surface-elevated);
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .msg.typing-cursor::after {
+      content: "|";
+      animation: gentlePulse 1s ease infinite;
+      color: var(--gold);
+      margin-left: 1px;
+    }
+
+    .thinking {
+      align-self: flex-start;
+      font-size: 0.8rem;
+      color: var(--text-light);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      animation: gentlePulse 1.5s ease infinite;
+    }
+
+    .msg-meta {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.62rem;
+      padding: 0.3rem 0.7rem;
+      border-radius: 4px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .badge-confidence { background: var(--gold-soft); color: var(--navy); }
+    .badge-generative { background: rgba(61, 92, 74, 0.12); color: var(--success); }
+    .badge-extractive { background: rgba(139, 105, 20, 0.1); color: var(--warning); }
+    .badge-none { background: var(--surface); color: var(--text-light); }
+
+    .sources-toggle {
+      font-size: 0.75rem;
+      color: var(--navy);
+      cursor: pointer;
+      margin-top: 0.85rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: color 0.3s var(--ease);
+    }
+
+    .sources-toggle:hover { color: var(--gold); }
+
+    .sources-list {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.5s var(--ease), margin 0.4s var(--ease), padding 0.4s var(--ease);
+    }
+
+    .sources-list.open {
+      max-height: 500px;
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--gold-soft);
+    }
+
+    .source-item {
+      background: var(--surface-elevated);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 0.6rem;
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-sm);
+      animation: fadeSlideIn 0.4s var(--ease);
+    }
+
+    .source-item .doc-name {
+      font-weight: 600;
+      color: var(--navy);
+      letter-spacing: 0.04em;
+    }
+
+    .source-item .score {
+      font-size: 0.68rem;
+      color: var(--text-light);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 0.25rem 0 0.5rem;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 1rem;
+      padding: 1.5rem 2.25rem 2rem;
+      border-top: 1px solid var(--gold-soft);
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      padding: 0.95rem 1.25rem;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: var(--font-sans);
+      box-shadow: var(--shadow-sm);
+      transition: box-shadow 0.35s var(--ease), border-color 0.35s var(--ease);
+    }
+
+    .chat-input-row input:focus {
+      outline: none;
+      border-color: var(--gold-muted);
+      box-shadow: 0 0 0 3px rgba(201, 169, 98, 0.15);
+    }
+
+    .chat-input-row input::placeholder { color: var(--text-light); }
+
+    /* Graph */
+    #graph-canvas {
+      width: 100%;
+      height: 500px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: inset 0 1px 6px rgba(27, 42, 74, 0.04);
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* RCA & Compliance */
+    .pattern-card {
+      border-left: 2px solid var(--gold);
+      padding-left: 1.5rem;
+      margin-bottom: 1.25rem;
+      animation: fadeSlideIn 0.5s var(--ease) both;
+    }
+
+    .pattern-card .tag {
+      font-family: var(--font-serif);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .pattern-card .counts {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin: 0.5rem 0;
+    }
+
+    .pattern-card .risk-note {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 0.6rem;
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      animation: fadeSlideIn 0.45s var(--ease) both;
+      transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+    }
+
+    .checklist-item:hover {
+      transform: translateX(3px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .check-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .checklist-item.check-pass .check-icon {
+      background: rgba(61, 92, 74, 0.12);
+      color: var(--success);
+    }
+
+    .checklist-item.check-fail .check-icon {
+      background: rgba(122, 59, 59, 0.1);
+      color: var(--danger);
+    }
+
+    .checklist-item span:last-child {
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+    }
+
+    .gaps-banner {
+      background: var(--surface);
+      border-left: 2px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin-top: 1.25rem;
+      font-size: 0.875rem;
+      color: var(--danger);
+      box-shadow: var(--shadow-sm);
+      animation: fadeSlideIn 0.5s var(--ease);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 4rem 2.5rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      letter-spacing: 0.02em;
+    }
+
+    .empty-state-title {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+
+    /* Loading shimmer — no spinner */
+    .loading-state {
+      text-align: center;
+      padding: 3rem;
+      color: var(--text-light);
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .loading-state::after {
+      content: "";
+      position: absolute;
+      bottom: 2.5rem;
+      left: 30%;
+      width: 40%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      animation: shimmerLine 2s var(--ease) infinite;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold-muted);
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="header-top">
+        <div>
+          <div class="brand-eyebrow">Industrial Intelligence</div>
+          <h1>PlantMind AI</h1>
+          <div class="tagline">Unified Asset &amp; Operations Brain</div>
+          <div class="gold-rule"></div>
+        </div>
+        <div class="status-bar">
+          <div class="status-item" id="stat-item-docs">
+            <div class="status-label">Documents</div>
+            <span class="stat-value" id="stat-docs">0</span>
+          </div>
+          <div class="status-item" id="stat-item-chunks">
+            <div class="status-label">Chunks</div>
+            <span class="stat-value" id="stat-chunks">0</span>
+          </div>
+          <div class="status-item" id="stat-item-nodes">
+            <div class="status-label">Nodes</div>
+            <span class="stat-value" id="stat-nodes">0</span>
+          </div>
+          <div class="status-item" id="stat-item-edges">
+            <div class="status-label">Edges</div>
+            <span class="stat-value" id="stat-edges">0</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="ingest">Ingest</button>
+      <button class="tab-btn" data-tab="copilot">Copilot</button>
+      <button class="tab-btn" data-tab="graph">Knowledge Graph</button>
+      <button class="tab-btn" data-tab="rca">RCA &amp; Compliance</button>
+    </nav>
+
+    <div class="tab-viewport">
+      <section id="tab-ingest" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h3>Document Ingestion</h3>
+            <div class="card-subtitle">Load maintenance logs, procedures, and manuals into the knowledge layer</div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btn-ingest-samples">Ingest sample documents</button>
+            <button class="btn btn-ghost" id="btn-reset">Reset session</button>
+          </div>
+          <div class="actions">
+            <div class="upload-zone">
+              <input type="file" id="file-upload" accept=".pdf,.txt,.md,.csv" />
+            </div>
+            <button class="btn btn-secondary" id="btn-upload">Upload file</button>
+          </div>
+          <div class="log-area" id="ingest-log">Ready. Click "Ingest sample documents" to load demo data.</div>
+        </div>
+      </section>
+
+      <section id="tab-copilot" class="tab-panel">
+        <div class="chat-wrapper">
+          <div class="chat-header">
+            <h3>Expert Knowledge Copilot</h3>
+            <p>Cross-document questions with cited sources and confidence scoring</p>
+          </div>
+          <div class="chat-container">
+            <div class="chat-messages" id="chat-messages">
+              <div class="empty-state">
+                <div class="empty-state-title">Begin your inquiry</div>
+                Ask a question across all ingested plant documents.
+              </div>
+            </div>
+            <div class="chat-input-row">
+              <input type="text" id="chat-input" placeholder="Why does PUMP-101 keep appearing, and what should be checked after bearing replacement?" />
+              <button class="btn" id="btn-send">Send</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-graph" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>Live Knowledge Graph</h3>
+            <div class="card-subtitle">Entities and relationships extracted across your document corpus</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-secondary" id="btn-refresh-graph">Refresh graph</button>
+          </div>
+          <div id="graph-canvas"></div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#1B2A4A"></div> Document</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#3D5169"></div> Equipment</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#5C4A42"></div> Standard</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#8B7355"></div> Person</div>
+            <div class="legend-item"><div class="legend-dot" style="background:#9C9689"></div> Date</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-rca" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h3>RCA Pattern Engine</h3>
+            <div class="card-subtitle">Correlate near-miss reports with maintenance events by equipment tag</div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btn-rca">Run pattern analysis</button>
+          </div>
+          <div id="rca-results">
+            <div class="empty-state">
+              <div class="empty-state-title">No analysis yet</div>
+              Run analysis to surface recurring failure patterns.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Compliance Gap Checker</h3>
+            <div class="card-subtitle">Validate safety procedures against regulatory requirements</div>
+          </div>
+          <div class="actions">
+            <button class="btn" id="btn-compliance">Run compliance check</button>
+          </div>
+          <div id="compliance-results">
+            <div class="empty-state">
+              <div class="empty-state-title">Awaiting review</div>
+              Run check against the ingested safety procedure.
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const API = window.location.origin;
+
+    const NODE_COLORS = {
+      document: "#1B2A4A",
+      equipment: "#3D5169",
+      standard: "#5C4A42",
+      person: "#8B7355",
+      date: "#9C9689",
+    };
+
+    let network = null;
+    let pulseInterval = null;
+    let lastEdgeCount = 0;
+    let graphAnimate = false;
+
+    const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+    function countUp(el, target, duration = 700) {
+      const start = parseInt(el.textContent, 10) || 0;
+      if (start === target) return;
+      const t0 = performance.now();
+      function tick(now) {
+        const p = easeOut(Math.min((now - t0) / duration, 1));
+        el.textContent = Math.round(start + (target - start) * p);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+
+    function typeText(el, text, speed = 14) {
+      return new Promise((resolve) => {
+        el.textContent = "";
+        el.classList.add("typing-cursor");
+        let i = 0;
+        const iv = setInterval(() => {
+          el.textContent = text.slice(0, ++i);
+          const container = document.getElementById("chat-messages");
+          container.scrollTop = container.scrollHeight;
+          if (i >= text.length) {
+            clearInterval(iv);
+            el.classList.remove("typing-cursor");
+            resolve();
+          }
+        }, speed);
+      });
+    }
+
+    // Tabs — cross-fade
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (btn.classList.contains("active")) return;
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "graph") refreshGraph(false);
+      });
+    });
+
+    async function refreshStatus(animate = true) {
+      try {
+        const res = await fetch(API + "/status");
+        const data = await res.json();
+        const fields = [
+          ["stat-docs", data.documents],
+          ["stat-chunks", data.chunks],
+          ["stat-nodes", data.graph_nodes],
+          ["stat-edges", data.graph_edges],
+        ];
+        fields.forEach(([id, val]) => {
+          const el = document.getElementById(id);
+          if (animate) countUp(el, val);
+          else el.textContent = val;
+        });
+        if (data.graph_edges > lastEdgeCount) {
+          graphAnimate = true;
+          lastEdgeCount = data.graph_edges;
+        }
+      } catch (e) {
+        console.error("Status fetch failed:", e);
+      }
+    }
+
+    function appendLog(html) {
+      const log = document.getElementById("ingest-log");
+      if (log.textContent.startsWith("Ready.") || log.textContent.startsWith("Session reset")) {
+        log.innerHTML = "";
+      }
+      const entry = document.createElement("div");
+      entry.className = "log-entry";
+      entry.innerHTML = html;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function formatEntities(entities) {
+      const parts = [];
+      for (const [type, vals] of Object.entries(entities || {})) {
+        if (vals.length) parts.push(`${type}: ${vals.join(", ")}`);
+      }
+      return parts.length ? parts.join(" | ") : "none";
+    }
+
+    document.getElementById("btn-ingest-samples").addEventListener("click", async () => {
+      const btn = document.getElementById("btn-ingest-samples");
+      btn.disabled = true;
+      const orig = btn.textContent;
+      btn.textContent = "Ingesting…";
+      appendLog('<span class="success">Ingesting sample documents…</span>');
+      try {
+        const res = await fetch(API + "/ingest/samples", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const data = await res.json();
+        for (const r of data.results || []) {
+          if (r.error) appendLog(`✗ ${r.document}: ${r.error}`);
+          else appendLog(`<span class="success">✓ ${r.document}</span> — ${r.chunks_added} chunks | <span class="entity">${formatEntities(r.entities)}</span>`);
+        }
+        await refreshStatus();
+        graphAnimate = true;
+        if (document.getElementById("tab-graph").classList.contains("active")) refreshGraph(true);
+      } catch (e) {
+        appendLog(`Error: ${e.message}`);
+      }
+      btn.disabled = false;
+      btn.textContent = orig;
+    });
+
+    document.getElementById("btn-upload").addEventListener("click", async () => {
+      const input = document.getElementById("file-upload");
+      if (!input.files.length) return;
+      const file = input.files[0];
+      const btn = document.getElementById("btn-upload");
+      btn.disabled = true;
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const res = await fetch(API + "/ingest/file", { method: "POST", body: form });
+        const data = await res.json();
+        if (!res.ok) appendLog(`✗ ${file.name}: ${data.detail || "Upload failed"}`);
+        else appendLog(`<span class="success">✓ ${data.document}</span> — ${data.chunks_added} chunks | <span class="entity">${formatEntities(data.entities)}</span>`);
+        await refreshStatus();
+        graphAnimate = true;
+      } catch (e) {
+        appendLog(`Error: ${e.message}`);
+      }
+      btn.disabled = false;
+      input.value = "";
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", async () => {
+      if (!confirm("Clear all ingested data, graph, and chat history?")) return;
+      try {
+        await fetch(API + "/reset", { method: "POST" });
+        document.getElementById("ingest-log").textContent = "Session reset. Ready for new ingestion.";
+        document.getElementById("chat-messages").innerHTML = '<div class="empty-state"><div class="empty-state-title">Begin your inquiry</div>Ask a question across all ingested plant documents.</div>';
+        document.getElementById("rca-results").innerHTML = '<div class="empty-state"><div class="empty-state-title">No analysis yet</div>Run analysis to surface recurring failure patterns.</div>';
+        document.getElementById("compliance-results").innerHTML = '<div class="empty-state"><div class="empty-state-title">Awaiting review</div>Run check against the ingested safety procedure.</div>';
+        stopPulse();
+        if (network) { network.destroy(); network = null; }
+        lastEdgeCount = 0;
+        await refreshStatus(false);
+      } catch (e) {
+        alert("Reset failed: " + e.message);
+      }
+    });
+
+    function showThinking() {
+      const container = document.getElementById("chat-messages");
+      container.querySelector(".empty-state")?.remove();
+      const el = document.createElement("div");
+      el.className = "thinking";
+      el.id = "thinking";
+      el.textContent = "Composing response";
+      container.appendChild(el);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function hideThinking() {
+      document.getElementById("thinking")?.remove();
+    }
+
+    function addMessage(text, isUser) {
+      const container = document.getElementById("chat-messages");
+      container.querySelector(".empty-state")?.remove();
+      const div = document.createElement("div");
+      div.className = "msg " + (isUser ? "user" : "bot");
+      div.textContent = text;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+      return div;
+    }
+
+    async function addBotResponse(data) {
+      hideThinking();
+      const container = document.getElementById("chat-messages");
+
+      const div = document.createElement("div");
+      div.className = "msg bot";
+
+      const answerEl = document.createElement("div");
+      div.appendChild(answerEl);
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      meta.style.opacity = "0";
+      meta.style.transition = "opacity 0.5s ease";
+
+      const confBadge = document.createElement("span");
+      confBadge.className = "badge badge-confidence";
+      confBadge.textContent = `Confidence ${(data.confidence * 100).toFixed(1)}%`;
+      meta.appendChild(confBadge);
+
+      const modeBadge = document.createElement("span");
+      const mode = data.mode || "none";
+      modeBadge.className = "badge badge-" + mode;
+      modeBadge.textContent = mode;
+      meta.appendChild(modeBadge);
+
+      div.appendChild(meta);
+
+      let sourcesToggle, sourcesList;
+      if (data.sources?.length) {
+        sourcesToggle = document.createElement("div");
+        sourcesToggle.className = "sources-toggle";
+        sourcesToggle.style.opacity = "0";
+        sourcesToggle.style.transition = "opacity 0.5s ease 0.2s";
+        sourcesToggle.textContent = `${data.sources.length} source${data.sources.length > 1 ? "s" : ""} — expand`;
+        sourcesList = document.createElement("div");
+        sourcesList.className = "sources-list";
+        data.sources.forEach((s) => {
+          const item = document.createElement("div");
+          item.className = "source-item";
+          item.innerHTML = `<div class="doc-name">${s.doc_name}</div><div class="score">Similarity ${(s.score * 100).toFixed(1)}%</div><div>${s.excerpt}</div>`;
+          sourcesList.appendChild(item);
+        });
+        sourcesToggle.addEventListener("click", () => {
+          sourcesList.classList.toggle("open");
+          sourcesToggle.textContent = sourcesList.classList.contains("open")
+            ? `${data.sources.length} sources — collapse`
+            : `${data.sources.length} source${data.sources.length > 1 ? "s" : ""} — expand`;
+        });
+        div.appendChild(sourcesToggle);
+        div.appendChild(sourcesList);
+      }
+
+      container.appendChild(div);
+      await typeText(answerEl, data.answer);
+      meta.style.opacity = "1";
+      if (sourcesToggle) sourcesToggle.style.opacity = "1";
+      container.scrollTop = container.scrollHeight;
+    }
+
+    async function sendChat() {
+      const input = document.getElementById("chat-input");
+      const question = input.value.trim();
+      if (!question) return;
+      input.value = "";
+      addMessage(question, true);
+      const btn = document.getElementById("btn-send");
+      btn.disabled = true;
+      showThinking();
+      try {
+        const res = await fetch(API + "/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question }),
+        });
+        await addBotResponse(await res.json());
+      } catch (e) {
+        await addBotResponse({ answer: "Failed to reach backend: " + e.message, sources: [], confidence: 0, mode: "none" });
+      }
+      btn.disabled = false;
+    }
+
+    document.getElementById("btn-send").addEventListener("click", sendChat);
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendChat();
+    });
+
+    function stopPulse() {
+      if (pulseInterval) { clearInterval(pulseInterval); pulseInterval = null; }
+    }
+
+    function startNodePulse(nodes) {
+      stopPulse();
+      const baseSizes = {};
+      nodes.get().forEach((n) => { baseSizes[n.id] = n.size || 16; });
+      let phase = 0;
+      pulseInterval = setInterval(() => {
+        if (!network) return;
+        phase += 0.08;
+        const updates = nodes.get().map((n) => ({
+          id: n.id,
+          size: baseSizes[n.id] * (1 + Math.sin(phase + n.id.length) * 0.06),
+        }));
+        nodes.update(updates);
+      }, 80);
+    }
+
+    function animateEdgesIn(edges, allEdgeData, delay = 25) {
+      edges.clear();
+      allEdgeData.forEach((e, i) => {
+        setTimeout(() => {
+          edges.add({ ...e, id: i });
+        }, i * delay);
+      });
+    }
+
+    async function refreshGraph(animateEdges = graphAnimate) {
+      const container = document.getElementById("graph-canvas");
+      const btn = document.getElementById("btn-refresh-graph");
+      btn.disabled = true;
+      try {
+        const res = await fetch(API + "/graph");
+        const data = await res.json();
+
+        const nodeData = (data.nodes || []).map((n) => ({
+          id: n.id,
+          label: n.label || n.id,
+          color: {
+            background: NODE_COLORS[n.type] || "#9C9689",
+            border: "#F7F5F1",
+            highlight: { background: NODE_COLORS[n.type], border: "#C9A962" },
+          },
+          font: { color: "#1A1A1A", size: 12, face: "Inter" },
+          shape: n.type === "document" ? "box" : "dot",
+          size: n.type === "document" ? 20 : 14,
+          borderWidth: 2,
+          shadow: { enabled: true, size: 6, x: 0, y: 2, color: "rgba(27,42,74,0.12)" },
+        }));
+
+        const edgeData = (data.edges || []).map((e, i) => ({
+          id: i,
+          from: e.source,
+          to: e.target,
+          label: e.relation,
+          font: { color: "#9C9689", size: 10, strokeWidth: 0, face: "Inter" },
+          color: { color: "#D4C4A0", highlight: "#C9A962", opacity: 0.7 },
+          arrows: { to: { enabled: true, scaleFactor: 0.5 } },
+          smooth: { type: "continuous" },
+        }));
+
+        const nodes = new vis.DataSet(nodeData);
+        const edges = new vis.DataSet(animateEdges ? [] : edgeData);
+
+        const options = {
+          physics: {
+            stabilization: { iterations: 180, fit: true },
+            barnesHut: { gravitationalConstant: -3500, springLength: 140, springConstant: 0.035 },
+          },
+          interaction: { hover: true, tooltipDelay: 120 },
+          edges: { width: 1.5 },
+        };
+
+        stopPulse();
+        if (network) network.destroy();
+        network = new vis.Network(container, { nodes, edges }, options);
+
+        if (animateEdges && edgeData.length) {
+          network.once("stabilizationIterationsDone", () => {
+            animateEdgesIn(edges, edgeData, 20);
+            graphAnimate = false;
+          });
+        }
+
+        network.once("stabilized", () => startNodePulse(nodes));
+      } catch (e) {
+        container.innerHTML = `<div class="empty-state">Failed to load graph: ${e.message}</div>`;
+      }
+      btn.disabled = false;
+    }
+
+    document.getElementById("btn-refresh-graph").addEventListener("click", () => refreshGraph(true));
+
+    document.getElementById("btn-rca").addEventListener("click", async () => {
+      const el = document.getElementById("rca-results");
+      const btn = document.getElementById("btn-rca");
+      btn.disabled = true;
+      el.innerHTML = '<div class="loading-state">Analyzing patterns</div>';
+      try {
+        const res = await fetch(API + "/rca");
+        const data = await res.json();
+        if (!data.patterns?.length) {
+          el.innerHTML = '<div class="empty-state"><div class="empty-state-title">No patterns found</div>No recurring cross-document patterns detected.</div>';
+          return;
+        }
+        el.innerHTML = data.patterns.map((p, i) => `
+          <div class="pattern-card" style="animation-delay:${i * 0.12}s">
+            <div class="tag">${p.equipment_tag}</div>
+            <div class="counts">${p.near_miss_count} near-miss · ${p.maintenance_count} maintenance</div>
+            <div class="risk-note">${p.risk_note}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        el.innerHTML = `<div class="empty-state">Error: ${e.message}</div>`;
+      }
+      btn.disabled = false;
+    });
+
+    document.getElementById("btn-compliance").addEventListener("click", async () => {
+      const el = document.getElementById("compliance-results");
+      const btn = document.getElementById("btn-compliance");
+      btn.disabled = true;
+      el.innerHTML = '<div class="loading-state">Reviewing compliance</div>';
+      try {
+        const res = await fetch(API + "/compliance");
+        const data = await res.json();
+        let html = (data.clauses || []).map((c, i) => `
+          <div class="checklist-item ${c.present ? "check-pass" : "check-fail"}" style="animation-delay:${i * 0.1}s">
+            <span class="check-icon">${c.present ? "✓" : "✗"}</span>
+            <span>${c.name}</span>
+          </div>
+        `).join("");
+        if (data.gaps?.length) {
+          html += `<div class="gaps-banner"><strong>Gaps identified:</strong> ${data.gaps.join("; ")}</div>`;
+        }
+        el.innerHTML = html;
+      } catch (e) {
+        el.innerHTML = `<div class="empty-state">Error: ${e.message}</div>`;
+      }
+      btn.disabled = false;
+    });
+
+    refreshStatus(false);
+    setInterval(() => refreshStatus(), 10000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+work_order_id,date,equipment_tag,description,technician,status
+WO-2025-0142,2025-01-08,PUMP-101,Minor vibration noted on centrifugal pump during routine inspection. Within baseline but trending upward.,R. Sharma,Open
+WO-2025-0187,2025-01-22,PUMP-101,Vibration increased to 4.2 mm/s. Bearing wear suspected on drive-end bearing. Scheduled for inspection.,R. Sharma,In Progress
+WO-2025-0245,2025-02-05,PUMP-101,Drive-end bearing replaced per manufacturer spec. Post-replacement vibration at 2.1 mm/s.,A. Patel,Completed
+WO-2025-0312,2025-02-18,PUMP-101,Coupling misalignment noted post bearing replacement. Unusual noise reported by operator during startup.,A. Patel,Open
+WO-2025-0098,2025-01-15,VALVE-204,Control valve actuator response time tested. Slight lag observed on closing stroke.,M. Singh,Completed
+WO-2025-0201,2025-02-01,VALVE-204,Actuator diaphragm inspected and lubricated. Response time within acceptable range.,M. Singh,Completed
+WO-2025-0156,2025-01-18,GEN-303,Generator excitation system checked. Brush wear within limits. OISD-105 compliance verified.,K. Reddy,Completed
+WO-2025-0278,2025-02-10,GEN-303,Routine oil sample analysis completed. No abnormal wear metals detected.,K. Reddy,Completed
+WO-2025-0199,2025-01-25,COMP-501,Compressor discharge temperature trending high. Intercooler cleaned and inspected.,J. Kumar,Completed
+WO-2025-0334,2025-02-20,COMP-501,Temperature alarm threshold recalibrated after sensor drift detected.,J. Kumar,Completed

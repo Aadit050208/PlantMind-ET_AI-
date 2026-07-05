@@ -1,0 +1,44 @@
+PERMIT-TO-WORK STANDARD OPERATING PROCEDURE
+Document ID: SOP-PTW-001 | Revision: 3.2 | Effective Date: 2024-06-01
+
+1. PURPOSE
+This procedure establishes the requirements for issuing permits to work (PTW) for
+maintenance and construction activities in hazardous process areas of the plant.
+
+2. SCOPE
+Applies to all maintenance, inspection, and contractor work within designated
+hazardous zones including pump houses, compressor bays, and valve galleries.
+
+3. PROCEDURE
+
+3.1 Work Request and Supervisor Approval
+No work shall commence without written approval from the area supervisor and
+operations shift in-charge. The supervisor must verify that all prerequisites
+are met before signing the permit.
+
+3.2 Lockout-Tagout (LOTO) Isolation
+All energy sources (electrical, mechanical, pneumatic, hydraulic) must be
+isolated and locked out before any maintenance work begins. Each worker must
+apply their personal lock to the isolation point. LOTO verification must be
+documented on the permit form.
+
+3.3 Personal Protective Equipment (PPE)
+Minimum PPE for hazardous-area work includes: flame-retardant coveralls, safety
+glasses, steel-toed boots, hard hat, and hearing protection where noise levels
+exceed 85 dB. Additional PPE as specified by the job hazard analysis.
+
+3.4 Work Execution and Close-Out
+Work must be performed per approved method statements. Upon completion, the
+permit holder must restore all isolations, remove LOTO devices, and obtain
+supervisor sign-off before equipment is returned to service.
+
+4. REFERENCES
+- The Factories Act, 1948 (India)
+- OISD-105: Fire and Explosion Hazard Management in Petroleum Industry
+- IS-1234: Code of Practice for Industrial Safety
+
+5. NOTE ON IDENTIFIED PROCEDURE GAP
+This procedure does not currently specify a pre-work atmospheric monitoring requirement for
+hazardous-area equipment prior to permit issuance. A gap review is recommended
+to align with industry best practice for confined-space and flammable-atmosphere
+work areas.

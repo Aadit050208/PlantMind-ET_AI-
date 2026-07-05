@@ -1,0 +1,35 @@
+MANUFACTURER TECHNICAL MANUAL EXCERPT
+Equipment: Centrifugal Process Pump Model CP-200
+Equipment Tag Reference: PUMP-101
+
+1. GENERAL SPECIFICATIONS
+Rated Speed: 2950 RPM
+Impeller Diameter: 250 mm
+Drive-End Bearing Type: SKF 6312 C3 deep-groove ball bearing
+Non-Drive-End Bearing Type: SKF 6310 C3 deep-groove ball bearing
+
+2. VIBRATION MONITORING
+Baseline Vibration (new installation): 1.8 mm/s RMS (ISO 10816 Zone A)
+Alert Threshold: 4.5 mm/s RMS
+Alarm Threshold: 7.1 mm/s RMS
+
+3. KNOWN FAILURE MODES
+3.1 Bearing Wear
+Bearing wear typically presents as gradually increasing vibration over several
+weeks. Early indicators include elevated high-frequency components in vibration
+spectrum. If vibration exceeds alert threshold, inspect drive-end bearing first.
+
+3.2 Coupling Misalignment
+Post-maintenance misalignment can cause elevated vibration and coupling flange
+leaks. Misalignment often manifests within 48 hours of bearing replacement if
+alignment was not verified.
+
+4. MAINTENANCE RECOMMENDATIONS
+After any bearing replacement on PUMP-101, the manufacturer strongly recommends
+running a laser alignment check on the pump-motor coupling within 48 hours of
+return to service. Failure to verify alignment may result in premature bearing
+failure and seal leakage at the coupling flange.
+
+5. REGULATORY REFERENCES
+Installation and maintenance shall comply with OISD-105 and applicable IS standards
+for rotating equipment in hazardous areas.
